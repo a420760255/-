@@ -3,184 +3,421 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>区块链科普小站</title>
+    <title>BSC 代币持币地址分析器</title>
     <style>
       :root {
         color-scheme: light;
         font-family: "Inter", "Noto Sans SC", "PingFang SC", sans-serif;
-        background: #f5f7fb;
-        color: #1f2a44;
+        background: #f3f6ff;
+        color: #16213f;
       }
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-      body {
-        line-height: 1.6;
-      }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
       header {
-        background: linear-gradient(120deg, #1b3c7f, #4b7bfd);
+        background: linear-gradient(130deg, #183d97, #476bff);
         color: #fff;
-        padding: 72px 24px 88px;
-      }
-      header h1 {
-        font-size: clamp(2rem, 4vw, 3rem);
-        margin-bottom: 16px;
-      }
-      header p {
-        max-width: 760px;
-        font-size: 1.1rem;
+        padding: 48px 20px;
       }
       main {
-        max-width: 1100px;
-        margin: -48px auto 0;
-        padding: 0 24px 64px;
+        max-width: 1180px;
+        margin: -22px auto 40px;
+        padding: 0 20px;
         display: grid;
-        gap: 24px;
-      }
-      .card-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 20px;
+        gap: 16px;
       }
       .card {
         background: #fff;
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 12px 30px rgba(25, 45, 99, 0.08);
+        border-radius: 14px;
+        padding: 18px;
+        box-shadow: 0 8px 24px rgba(20, 41, 102, 0.08);
       }
-      .card h3 {
-        margin-bottom: 12px;
-        color: #1b3c7f;
-      }
-      .pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: #e9efff;
-        color: #2c5cff;
-        padding: 6px 12px;
-        border-radius: 999px;
-        font-size: 0.9rem;
-        margin-bottom: 16px;
-      }
-      .timeline {
+      .grid {
         display: grid;
-        gap: 16px;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       }
-      .timeline-item {
-        background: #fff;
-        border-left: 4px solid #4b7bfd;
-        padding: 16px 20px;
-        border-radius: 12px;
+      label { font-size: 0.9rem; font-weight: 600; color: #233b73; display: block; margin-bottom: 6px; }
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #c8d3f8;
+        font-size: 0.95rem;
       }
-      .cta {
-        background: #142046;
+      .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+      button {
+        border: none;
+        background: #2b57f5;
         color: #fff;
-        border-radius: 20px;
-        padding: 32px;
-        display: grid;
-        gap: 16px;
+        padding: 11px 18px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
       }
-      footer {
-        text-align: center;
-        padding: 24px;
-        color: #5f6b85;
+      button:disabled { opacity: 0.6; cursor: not-allowed; }
+      .muted { color: #5f6f9a; font-size: 0.9rem; }
+      .stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+      .stat {
+        background: #f4f7ff;
+        border: 1px solid #dbe4ff;
+        border-radius: 12px;
+        padding: 12px;
       }
-      ul {
-        padding-left: 18px;
-      }
-      li + li {
-        margin-top: 8px;
-      }
-      @media (max-width: 720px) {
-        header {
-          padding: 56px 20px 72px;
-        }
-        .cta {
-          padding: 24px;
-        }
-      }
+      .stat strong { display: block; font-size: 1.25rem; color: #143389; margin-top: 5px; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+      th, td { border-bottom: 1px solid #e9edfb; padding: 8px 6px; text-align: left; vertical-align: top; }
+      th { color: #274088; background: #f5f8ff; position: sticky; top: 0; }
+      .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; }
+      .ok { background: #daf8e8; color: #0f6c3a; }
+      .warn { background: #ffe9d6; color: #9a4d07; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .links-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+      .small { font-size: 0.84rem; color: #556790; }
+      #status { white-space: pre-line; }
     </style>
   </head>
   <body>
     <header>
-      <h1>区块链科普小站</h1>
-      <p>
-        以浅显、结构化的方式理解区块链：从“区块”和“链”是什么，到它能解决哪些问题、有哪些常见应用与风险。
-      </p>
+      <h1>BSC 代币持币地址分析器</h1>
+      <p>输入代币合约地址，一键查询前 300 持币地址的 BNB、单币占比、其他高估值代币，以及地址间 BNB 转账关联（默认近 30 天）。</p>
     </header>
 
     <main>
       <section class="card">
-        <span class="pill">一句话理解</span>
-        <h2>区块链是一种公开、不可随意篡改的“共享账本”</h2>
-        <p>
-          它把数据打包成“区块”，按时间顺序链接成“链”，所有参与者共同维护一份可验证的记录，从而让“信任”变得可计算。
-        </p>
+        <div class="grid">
+          <div>
+            <label for="apiKey">BscScan API Key</label>
+            <input id="apiKey" value="G3RG35MV1C5FUPEVTM9C691ID5ZBBTQKTE" />
+          </div>
+          <div>
+            <label for="contract">代币合约地址</label>
+            <input id="contract" placeholder="例如 0x..." />
+          </div>
+          <div>
+            <label for="topCount">Top 持币地址数量</label>
+            <input id="topCount" type="number" value="300" min="10" max="500" />
+          </div>
+          <div>
+            <label for="lookbackDays">关联分析天数</label>
+            <input id="lookbackDays" type="number" value="30" min="1" max="180" />
+          </div>
+        </div>
+        <div class="actions">
+          <button id="runBtn">开始查询</button>
+          <span class="muted">说明：受 BscScan 速率限制，完整分析可能需要几十秒到数分钟。</span>
+        </div>
+        <p id="status" class="small" style="margin-top: 10px">等待开始…</p>
       </section>
 
-      <section class="card-grid">
-        <article class="card">
-          <h3>区块是什么？</h3>
-          <p>
-            区块就像一本账本的“页面”，里面包含交易记录、时间戳、以及上一页的指纹（哈希）。
-          </p>
-        </article>
-        <article class="card">
-          <h3>链如何形成？</h3>
-          <p>
-            每个区块都会记录上一个区块的哈希值，形成链式结构，让篡改任何一页都会被发现。
-          </p>
-        </article>
-        <article class="card">
-          <h3>共识机制</h3>
-          <p>
-            参与者通过算法达成一致，比如工作量证明、权益证明，用来决定哪个区块被写入账本。
-          </p>
-        </article>
-        <article class="card">
-          <h3>加密技术</h3>
-          <p>
-            密钥与签名确保“谁发送了什么”可以验证，同时保护账户的安全与隐私。
-          </p>
-        </article>
+      <section class="card" id="summaryCard" style="display:none">
+        <h2>分析汇总</h2>
+        <div class="stats" id="stats"></div>
       </section>
 
-      <section class="card">
-        <h2>区块链能解决什么问题？</h2>
-        <ul>
-          <li>减少中心化中介：多方协作但彼此不完全信任的场景。</li>
-          <li>增强数据可信度：可追溯、可验证的记录链路。</li>
-          <li>提高透明度：所有参与者都能看到相同的数据。</li>
-        </ul>
-      </section>
-
-      <section class="card">
-        <h2>典型应用案例</h2>
-        <div class="timeline">
-          <div class="timeline-item">
-            <strong>跨境支付：</strong>减少中转环节，让结算更快速。
-          </div>
-          <div class="timeline-item">
-            <strong>供应链溯源：</strong>从原产地到门店，全流程可追溯。
-          </div>
-          <div class="timeline-item">
-            <strong>数字身份：</strong>用户可自主管理身份信息与授权。
-          </div>
+      <section class="card" id="holdersCard" style="display:none">
+        <h2>Top 地址详情</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>地址</th>
+                <th>持仓数量</th>
+                <th>BNB 余额</th>
+                <th>是否仅持有该币</th>
+                <th>其他高估值代币（Top3）</th>
+              </tr>
+            </thead>
+            <tbody id="holdersBody"></tbody>
+          </table>
         </div>
       </section>
 
-      <section class="cta">
-        <h2>区块链也有风险</h2>
-        <p>了解技术的同时，也要关注能耗、监管合规、以及项目的真实性。</p>
-        <p>提示：投资需谨慎，科普不等于投资建议。</p>
+      <section class="card" id="linksCard" style="display:none">
+        <h2>地址关联（BNB 转账）</h2>
+        <div class="links-grid" id="links"></div>
       </section>
     </main>
 
-    <footer>
-      <p>© 2025 区块链科普小站 · 让复杂概念简单化</p>
-    </footer>
+    <script>
+      const bscScanBase = "https://api.bscscan.com/api";
+      const runBtn = document.getElementById("runBtn");
+      const statusEl = document.getElementById("status");
+
+      const fmtNum = (v, d = 4) => Number(v || 0).toLocaleString("zh-CN", { maximumFractionDigits: d });
+      const short = (v) => `${v.slice(0, 6)}...${v.slice(-4)}`;
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      function setStatus(msg) { statusEl.textContent = msg; }
+
+      async function fetchBsc(params) {
+        const query = new URLSearchParams(params).toString();
+        const resp = await fetch(`${bscScanBase}?${query}`);
+        if (!resp.ok) throw new Error(`请求失败: ${resp.status}`);
+        const data = await resp.json();
+        if (String(data.status) === "0" && !String(data.message || "").toLowerCase().includes("no transactions")) {
+          throw new Error(data.result || data.message || "BscScan 返回异常");
+        }
+        return data.result || [];
+      }
+
+      async function fetchTopHolders(contract, offset, apiKey) {
+        return fetchBsc({
+          module: "token",
+          action: "tokenholderlist",
+          contractaddress: contract,
+          page: "1",
+          offset: String(offset),
+          apikey: apiKey
+        });
+      }
+
+      async function fetchAllHolders(contract, apiKey, pageLimit = 70) {
+        const all = [];
+        for (let page = 1; page <= pageLimit; page += 1) {
+          const rows = await fetchBsc({
+            module: "token",
+            action: "tokenholderlist",
+            contractaddress: contract,
+            page: String(page),
+            offset: "1000",
+            apikey: apiKey
+          });
+          if (!rows.length) break;
+          all.push(...rows);
+          if (rows.length < 1000) break;
+          await sleep(220);
+        }
+        return all;
+      }
+
+      async function fetchBnbBalance(address, apiKey) {
+        const wei = await fetchBsc({ module: "account", action: "balance", address, tag: "latest", apikey: apiKey });
+        return Number(wei) / 1e18;
+      }
+
+      async function fetchAddressTokens(address, apiKey) {
+        try {
+          const list = await fetchBsc({ module: "account", action: "addresstokenbalance", address, page: "1", offset: "100", apikey: apiKey });
+          return Array.isArray(list) ? list : [];
+        } catch {
+          return [];
+        }
+      }
+
+      async function fetchTokenPriceUsd(tokenAddress) {
+        try {
+          const resp = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${tokenAddress}`);
+          if (!resp.ok) return 0;
+          const data = await resp.json();
+          const prices = (data.pairs || []).map((p) => Number(p.priceUsd || 0)).filter((v) => Number.isFinite(v) && v > 0);
+          return prices.length ? Math.max(...prices) : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      async function fetchBnbTx(address, apiKey) {
+        try {
+          const txs = await fetchBsc({
+            module: "account",
+            action: "txlist",
+            address,
+            startblock: "0",
+            endblock: "99999999",
+            page: "1",
+            offset: "300",
+            sort: "desc",
+            apikey: apiKey
+          });
+          return Array.isArray(txs) ? txs : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function renderSummary(summary) {
+        document.getElementById("summaryCard").style.display = "block";
+        const stats = document.getElementById("stats");
+        const items = [
+          ["Top地址数量", summary.topCount],
+          ["仅持有目标代币地址", `${summary.singleTokenCount} (${summary.singleTokenRatio.toFixed(2)}%)`],
+          ["总持币地址（扫描）", summary.totalHolders],
+          ["> 5,000 持币占比", `${summary.ratio5000.toFixed(2)}%`],
+          ["> 10,000 持币占比", `${summary.ratio10000.toFixed(2)}%`],
+          ["> 30,000 持币占比", `${summary.ratio30000.toFixed(2)}%`],
+          ["检测到 BNB 关联边", summary.linkCount],
+          ["互转地址对", summary.mutualLinkCount]
+        ];
+        stats.innerHTML = items.map(([k, v]) => `<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join("");
+      }
+
+      function renderHolders(rows) {
+        document.getElementById("holdersCard").style.display = "block";
+        const body = document.getElementById("holdersBody");
+        body.innerHTML = rows.map((row, idx) => {
+          const others = row.otherTopTokens.length
+            ? row.otherTopTokens.map((t) => `${t.symbol || "?"}($${fmtNum(t.usd, 2)})`).join("、")
+            : "-";
+          return `<tr>
+            <td>${idx + 1}</td>
+            <td class="mono" title="${row.address}">${short(row.address)}</td>
+            <td>${fmtNum(row.tokenAmount, 6)}</td>
+            <td>${fmtNum(row.bnbBalance, 4)}</td>
+            <td><span class="tag ${row.onlyTarget ? "ok" : "warn"}">${row.onlyTarget ? "是" : "否"}</span></td>
+            <td>${others}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderLinks(result) {
+        document.getElementById("linksCard").style.display = "block";
+        const dom = document.getElementById("links");
+        dom.innerHTML = [
+          `<div class="stat"><div>总关联边（A→B）</div><strong>${result.edges.length}</strong></div>`,
+          `<div class="stat"><div>互转地址对（A↔B）</div><strong>${result.mutualPairs.length}</strong></div>`,
+          `<div class="stat"><div>最活跃关联地址</div><strong class="mono">${result.hotAddress ? short(result.hotAddress) : "-"}</strong></div>`
+        ].join("");
+      }
+
+      async function analyze() {
+        const apiKey = document.getElementById("apiKey").value.trim();
+        const contract = document.getElementById("contract").value.trim();
+        const topCount = Math.max(10, Number(document.getElementById("topCount").value || 300));
+        const lookbackDays = Math.max(1, Number(document.getElementById("lookbackDays").value || 30));
+
+        if (!/^0x[a-fA-F0-9]{40}$/.test(contract)) {
+          throw new Error("合约地址格式错误，请输入 0x 开头的 42 位地址。");
+        }
+        if (!apiKey) throw new Error("请填写 BscScan API Key");
+
+        const cutoff = Math.floor(Date.now() / 1000) - lookbackDays * 24 * 3600;
+
+        setStatus("步骤 1/6：读取 Top 持币地址...");
+        const [top, allHoldersRaw] = await Promise.all([
+          fetchTopHolders(contract, topCount, apiKey),
+          fetchAllHolders(contract, apiKey, 80)
+        ]);
+
+        if (!top.length) throw new Error("未查询到持币地址，请检查合约地址是否正确。");
+
+        setStatus("步骤 2/6：预处理持币数据...");
+        const normalized = top.map((h) => ({
+          address: h.TokenHolderAddress,
+          tokenAmount: Number(h.TokenHolderQuantity || h.TokenHolderBalance || 0)
+        }));
+
+        setStatus("步骤 3/6：读取每个地址的 BNB 余额 + 代币持仓（耗时较长）...");
+        const priceCache = new Map();
+        for (let i = 0; i < normalized.length; i += 1) {
+          const row = normalized[i];
+          setStatus(`步骤 3/6：处理地址 ${i + 1}/${normalized.length}`);
+          row.bnbBalance = await fetchBnbBalance(row.address, apiKey);
+          const tokens = await fetchAddressTokens(row.address, apiKey);
+          const others = [];
+          for (const tk of tokens) {
+            const addr = (tk.TokenAddress || "").toLowerCase();
+            const symbol = tk.TokenSymbol || "?";
+            const dec = Number(tk.TokenDivisor || tk.TokenDecimal || 18);
+            const amount = Number(tk.TokenQuantity || 0) / 10 ** dec;
+            if (!addr || addr === contract.toLowerCase() || amount <= 0) continue;
+            if (!priceCache.has(addr)) {
+              priceCache.set(addr, await fetchTokenPriceUsd(addr));
+              await sleep(120);
+            }
+            const usd = amount * (priceCache.get(addr) || 0);
+            if (usd >= 10) others.push({ symbol, usd });
+          }
+          others.sort((a, b) => b.usd - a.usd);
+          row.otherTopTokens = others.slice(0, 3);
+          row.onlyTarget = others.length === 0;
+          await sleep(180);
+        }
+
+        setStatus("步骤 4/6：计算持币阈值占比...");
+        const allAmounts = allHoldersRaw.map((h) => Number(h.TokenHolderQuantity || h.TokenHolderBalance || 0)).filter((n) => Number.isFinite(n));
+        const totalHolders = allAmounts.length;
+        const gt5000 = allAmounts.filter((v) => v > 5000).length;
+        const gt10000 = allAmounts.filter((v) => v > 10000).length;
+        const gt30000 = allAmounts.filter((v) => v > 30000).length;
+
+        setStatus("步骤 5/6：分析 Top 地址之间 BNB 转账关联...");
+        const addrSet = new Set(normalized.map((v) => v.address.toLowerCase()));
+        const edgeMap = new Map();
+        for (let i = 0; i < normalized.length; i += 1) {
+          const addr = normalized[i].address;
+          setStatus(`步骤 5/6：扫描关联 ${i + 1}/${normalized.length}`);
+          const txs = await fetchBnbTx(addr, apiKey);
+          for (const tx of txs) {
+            const ts = Number(tx.timeStamp || 0);
+            if (ts < cutoff) continue;
+            const from = (tx.from || "").toLowerCase();
+            const to = (tx.to || "").toLowerCase();
+            const val = Number(tx.value || 0) / 1e18;
+            if (!val || from === to || !addrSet.has(from) || !addrSet.has(to)) continue;
+            const k = `${from}->${to}`;
+            const prev = edgeMap.get(k) || { from, to, count: 0, totalBnb: 0 };
+            prev.count += 1;
+            prev.totalBnb += val;
+            edgeMap.set(k, prev);
+          }
+          await sleep(160);
+        }
+
+        const edges = [...edgeMap.values()].sort((a, b) => b.totalBnb - a.totalBnb);
+        const mutualSet = new Set();
+        for (const e of edges) {
+          if (edgeMap.has(`${e.to}->${e.from}`)) {
+            const key = [e.from, e.to].sort().join("<->");
+            mutualSet.add(key);
+          }
+        }
+
+        const degree = new Map();
+        for (const e of edges) {
+          degree.set(e.from, (degree.get(e.from) || 0) + 1);
+          degree.set(e.to, (degree.get(e.to) || 0) + 1);
+        }
+        let hotAddress = "";
+        let hotScore = -1;
+        for (const [addr, score] of degree) {
+          if (score > hotScore) {
+            hotScore = score;
+            hotAddress = addr;
+          }
+        }
+
+        setStatus("步骤 6/6：渲染结果...");
+        const singleTokenCount = normalized.filter((v) => v.onlyTarget).length;
+        const summary = {
+          topCount: normalized.length,
+          singleTokenCount,
+          singleTokenRatio: normalized.length ? (singleTokenCount * 100) / normalized.length : 0,
+          totalHolders,
+          ratio5000: totalHolders ? (gt5000 * 100) / totalHolders : 0,
+          ratio10000: totalHolders ? (gt10000 * 100) / totalHolders : 0,
+          ratio30000: totalHolders ? (gt30000 * 100) / totalHolders : 0,
+          linkCount: edges.length,
+          mutualLinkCount: mutualSet.size
+        };
+
+        renderSummary(summary);
+        renderHolders(normalized);
+        renderLinks({ edges, mutualPairs: [...mutualSet], hotAddress });
+        setStatus(`完成：共分析 ${normalized.length} 个 Top 地址，扫描到 ${totalHolders} 个持币地址（用于阈值统计）。`);
+      }
+
+      runBtn.addEventListener("click", async () => {
+        runBtn.disabled = true;
+        try {
+          await analyze();
+        } catch (err) {
+          setStatus(`执行失败：${err.message || err}`);
+        } finally {
+          runBtn.disabled = false;
+        }
+      });
+    </script>
   </body>
 </html>
