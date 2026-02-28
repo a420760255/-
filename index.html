@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>区块链科普小站</title>
+    <title>BSC 代币地址关联查询工具</title>
     <style>
       :root {
         color-scheme: light;
@@ -13,174 +13,455 @@
       }
       * {
         box-sizing: border-box;
-        margin: 0;
-        padding: 0;
       }
       body {
-        line-height: 1.6;
-      }
-      header {
-        background: linear-gradient(120deg, #1b3c7f, #4b7bfd);
-        color: #fff;
-        padding: 72px 24px 88px;
-      }
-      header h1 {
-        font-size: clamp(2rem, 4vw, 3rem);
-        margin-bottom: 16px;
-      }
-      header p {
-        max-width: 760px;
-        font-size: 1.1rem;
+        margin: 0;
+        line-height: 1.5;
       }
       main {
-        max-width: 1100px;
-        margin: -48px auto 0;
-        padding: 0 24px 64px;
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 24px;
         display: grid;
-        gap: 24px;
-      }
-      .card-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 20px;
+        gap: 16px;
       }
       .card {
         background: #fff;
-        border-radius: 16px;
-        padding: 24px;
-        box-shadow: 0 12px 30px rgba(25, 45, 99, 0.08);
+        border-radius: 14px;
+        box-shadow: 0 8px 22px rgba(25, 45, 99, 0.08);
+        padding: 20px;
       }
-      .card h3 {
-        margin-bottom: 12px;
-        color: #1b3c7f;
+      h1 {
+        margin: 0;
+        font-size: clamp(1.4rem, 2.6vw, 2rem);
       }
-      .pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: #e9efff;
-        color: #2c5cff;
-        padding: 6px 12px;
-        border-radius: 999px;
-        font-size: 0.9rem;
-        margin-bottom: 16px;
-      }
-      .timeline {
-        display: grid;
-        gap: 16px;
-      }
-      .timeline-item {
-        background: #fff;
-        border-left: 4px solid #4b7bfd;
-        padding: 16px 20px;
-        border-radius: 12px;
-      }
-      .cta {
-        background: #142046;
-        color: #fff;
-        border-radius: 20px;
-        padding: 32px;
-        display: grid;
-        gap: 16px;
-      }
-      footer {
-        text-align: center;
-        padding: 24px;
-        color: #5f6b85;
-      }
-      ul {
-        padding-left: 18px;
-      }
-      li + li {
+      .subtitle {
         margin-top: 8px;
+        color: #4d5f86;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 12px;
+        margin-top: 14px;
+      }
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 0.95rem;
+      }
+      input {
+        width: 100%;
+        border: 1px solid #ccd5ea;
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.96rem;
+      }
+      button {
+        border: none;
+        border-radius: 10px;
+        padding: 11px 16px;
+        font-size: 0.96rem;
+        cursor: pointer;
+        color: #fff;
+        background: #2962ff;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        background: #8ea8f8;
+      }
+      .status {
+        margin-top: 12px;
+        min-height: 24px;
+        color: #2849a8;
+      }
+      .note {
+        margin-top: 10px;
+        color: #5d6b89;
+        font-size: 0.9rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+      th,
+      td {
+        border-bottom: 1px solid #e4eaf8;
+        padding: 10px;
+        text-align: left;
+      }
+      th {
+        background: #f0f4ff;
+        color: #27418f;
+      }
+      .mono {
+        font-family: "JetBrains Mono", Consolas, monospace;
+        word-break: break-all;
+      }
+      .list {
+        display: grid;
+        gap: 8px;
+      }
+      .relation-item {
+        padding: 10px;
+        border-radius: 8px;
+        background: #f7f9ff;
+      }
+      .muted {
+        color: #6b7896;
       }
       @media (max-width: 720px) {
-        header {
-          padding: 56px 20px 72px;
-        }
-        .cta {
-          padding: 24px;
+        main {
+          padding: 14px;
         }
       }
     </style>
   </head>
   <body>
-    <header>
-      <h1>区块链科普小站</h1>
-      <p>
-        以浅显、结构化的方式理解区块链：从“区块”和“链”是什么，到它能解决哪些问题、有哪些常见应用与风险。
-      </p>
-    </header>
-
     <main>
       <section class="card">
-        <span class="pill">一句话理解</span>
-        <h2>区块链是一种公开、不可随意篡改的“共享账本”</h2>
-        <p>
-          它把数据打包成“区块”，按时间顺序链接成“链”，所有参与者共同维护一份可验证的记录，从而让“信任”变得可计算。
+        <h1>BSC 代币大额持币地址 & 关联查询</h1>
+        <p class="subtitle">
+          输入代币合约后，查询持币量大于阈值的地址、地址 BNB 余额，并分析这些地址之间是否存在 BNB 转账关系与该代币转账关系。
+        </p>
+
+        <div class="form-grid">
+          <label>
+            BSC 代币合约地址
+            <input id="contractInput" placeholder="0x..." />
+          </label>
+          <label>
+            BscScan API Key
+            <input id="apiKeyInput" placeholder="建议填写自己的 API Key" />
+          </label>
+          <label>
+            持币阈值（代币数量）
+            <input id="thresholdInput" type="number" min="1" value="100000" />
+          </label>
+          <label>
+            最多分析地址数
+            <input id="maxAddressesInput" type="number" min="2" max="50" value="20" />
+          </label>
+        </div>
+
+        <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap">
+          <button id="queryBtn">查询</button>
+        </div>
+        <div class="status" id="status"></div>
+        <p class="note">
+          提示：直接双击在 Windows 打开也可用；若浏览器因安全策略拦截 file:// 请求，可在该文件目录执行
+          <span class="mono">python -m http.server 8000</span> 后访问
+          <span class="mono">http://127.0.0.1:8000</span>。
         </p>
       </section>
 
-      <section class="card-grid">
-        <article class="card">
-          <h3>区块是什么？</h3>
-          <p>
-            区块就像一本账本的“页面”，里面包含交易记录、时间戳、以及上一页的指纹（哈希）。
-          </p>
-        </article>
-        <article class="card">
-          <h3>链如何形成？</h3>
-          <p>
-            每个区块都会记录上一个区块的哈希值，形成链式结构，让篡改任何一页都会被发现。
-          </p>
-        </article>
-        <article class="card">
-          <h3>共识机制</h3>
-          <p>
-            参与者通过算法达成一致，比如工作量证明、权益证明，用来决定哪个区块被写入账本。
-          </p>
-        </article>
-        <article class="card">
-          <h3>加密技术</h3>
-          <p>
-            密钥与签名确保“谁发送了什么”可以验证，同时保护账户的安全与隐私。
-          </p>
-        </article>
+      <section class="card">
+        <h2>大额持币地址列表</h2>
+        <div id="holdersWrap" class="muted">暂无数据</div>
       </section>
 
       <section class="card">
-        <h2>区块链能解决什么问题？</h2>
-        <ul>
-          <li>减少中心化中介：多方协作但彼此不完全信任的场景。</li>
-          <li>增强数据可信度：可追溯、可验证的记录链路。</li>
-          <li>提高透明度：所有参与者都能看到相同的数据。</li>
-        </ul>
-      </section>
-
-      <section class="card">
-        <h2>典型应用案例</h2>
-        <div class="timeline">
-          <div class="timeline-item">
-            <strong>跨境支付：</strong>减少中转环节，让结算更快速。
-          </div>
-          <div class="timeline-item">
-            <strong>供应链溯源：</strong>从原产地到门店，全流程可追溯。
-          </div>
-          <div class="timeline-item">
-            <strong>数字身份：</strong>用户可自主管理身份信息与授权。
-          </div>
-        </div>
-      </section>
-
-      <section class="cta">
-        <h2>区块链也有风险</h2>
-        <p>了解技术的同时，也要关注能耗、监管合规、以及项目的真实性。</p>
-        <p>提示：投资需谨慎，科普不等于投资建议。</p>
+        <h2>地址关联分析结果</h2>
+        <h3>BNB 转账关联</h3>
+        <div id="bnbRelations" class="muted">暂无数据</div>
+        <h3 style="margin-top: 14px">当前代币转账关联</h3>
+        <div id="tokenRelations" class="muted">暂无数据</div>
       </section>
     </main>
 
-    <footer>
-      <p>© 2025 区块链科普小站 · 让复杂概念简单化</p>
-    </footer>
+    <script>
+      const BSC_SCAN_API = "https://api.bscscan.com/api";
+      const BSC_RPC = "https://bsc-dataseed.binance.org/";
+      const WEI = 10n ** 18n;
+
+      const queryBtn = document.getElementById("queryBtn");
+      const contractInput = document.getElementById("contractInput");
+      const apiKeyInput = document.getElementById("apiKeyInput");
+      const thresholdInput = document.getElementById("thresholdInput");
+      const maxAddressesInput = document.getElementById("maxAddressesInput");
+      const statusEl = document.getElementById("status");
+      const holdersWrap = document.getElementById("holdersWrap");
+      const bnbRelationsEl = document.getElementById("bnbRelations");
+      const tokenRelationsEl = document.getElementById("tokenRelations");
+
+      queryBtn.addEventListener("click", runQuery);
+
+      function setStatus(text, isError = false) {
+        statusEl.textContent = text;
+        statusEl.style.color = isError ? "#b42318" : "#2849a8";
+      }
+
+      function shortAddr(addr) {
+        return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+      }
+
+      function isAddress(v) {
+        return /^0x[a-fA-F0-9]{40}$/.test(v || "");
+      }
+
+      function formatTokenUnits(raw, decimals) {
+        const base = 10n ** BigInt(decimals);
+        const whole = raw / base;
+        const frac = raw % base;
+        const fracStr = frac.toString().padStart(decimals, "0").slice(0, 4).replace(/0+$/, "");
+        return fracStr ? `${whole.toString()}.${fracStr}` : whole.toString();
+      }
+
+      function formatBnb(wei) {
+        const whole = wei / WEI;
+        const frac = wei % WEI;
+        const fracStr = frac.toString().padStart(18, "0").slice(0, 4).replace(/0+$/, "");
+        return fracStr ? `${whole.toString()}.${fracStr}` : whole.toString();
+      }
+
+      async function bscScanFetch(params) {
+        const url = `${BSC_SCAN_API}?${new URLSearchParams(params).toString()}`;
+        const res = await fetch(url);
+        if (!res.ok) {
+          throw new Error(`BscScan 请求失败: HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (data.status === "0" && data.message !== "No transactions found") {
+          throw new Error(`BscScan 返回错误: ${data.result || data.message}`);
+        }
+        return data.result;
+      }
+
+      async function rpcCall(method, params) {
+        const res = await fetch(BSC_RPC, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", method, params, id: 1 }),
+        });
+        if (!res.ok) {
+          throw new Error(`RPC 请求失败: HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (data.error) {
+          throw new Error(`RPC 错误: ${data.error.message}`);
+        }
+        return data.result;
+      }
+
+      async function getTokenDecimals(contract) {
+        const selector = "0x313ce567";
+        const data = await rpcCall("eth_call", [{ to: contract, data: selector }, "latest"]);
+        return Number(BigInt(data));
+      }
+
+      async function runQuery() {
+        try {
+          queryBtn.disabled = true;
+          holdersWrap.innerHTML = "<span class='muted'>查询中...</span>";
+          bnbRelationsEl.innerHTML = "<span class='muted'>查询中...</span>";
+          tokenRelationsEl.innerHTML = "<span class='muted'>查询中...</span>";
+
+          const contract = contractInput.value.trim();
+          const apiKey = apiKeyInput.value.trim() || "YourApiKeyToken";
+          const threshold = BigInt(Math.floor(Number(thresholdInput.value || "100000")));
+          const maxAddresses = Math.max(2, Math.min(50, Number(maxAddressesInput.value || "20")));
+
+          if (!isAddress(contract)) {
+            throw new Error("请输入正确的代币合约地址（0x 开头，40位十六进制）。");
+          }
+
+          setStatus("步骤 1/4：读取代币精度...", false);
+          const decimals = await getTokenDecimals(contract);
+
+          setStatus("步骤 2/4：拉取持币地址列表...", false);
+          const holdersRaw = await bscScanFetch({
+            module: "token",
+            action: "tokenholderlist",
+            contractaddress: contract,
+            page: "1",
+            offset: String(Math.max(100, maxAddresses * 5)),
+            apikey: apiKey,
+          });
+
+          if (!Array.isArray(holdersRaw) || holdersRaw.length === 0) {
+            throw new Error("未获取到持币地址，可能是 API Key 权限不足或合约地址无效。");
+          }
+
+          const thresholdRaw = threshold * 10n ** BigInt(decimals);
+          const filtered = holdersRaw
+            .map((h) => ({
+              address: h.TokenHolderAddress,
+              rawBalance: BigInt(h.TokenHolderQuantity),
+            }))
+            .filter((h) => h.rawBalance >= thresholdRaw)
+            .slice(0, maxAddresses);
+
+          if (filtered.length === 0) {
+            holdersWrap.innerHTML = `<p class='muted'>没有地址持币超过阈值 ${threshold.toString()}。</p>`;
+            bnbRelationsEl.innerHTML = "<p class='muted'>无可分析地址。</p>";
+            tokenRelationsEl.innerHTML = "<p class='muted'>无可分析地址。</p>";
+            setStatus("查询完成：无满足阈值地址。", false);
+            return;
+          }
+
+          setStatus("步骤 3/4：查询地址 BNB 余额...", false);
+          const addresses = filtered.map((v) => v.address.toLowerCase());
+          const addressSet = new Set(addresses);
+          const holdersWithBnb = [];
+
+          for (const holder of filtered) {
+            const weiBalance = BigInt(
+              await bscScanFetch({
+                module: "account",
+                action: "balance",
+                address: holder.address,
+                tag: "latest",
+                apikey: apiKey,
+              })
+            );
+            holdersWithBnb.push({ ...holder, weiBalance });
+          }
+
+          renderHoldersTable(holdersWithBnb, decimals);
+
+          setStatus("步骤 4/4：分析地址间 BNB/代币转账关联...", false);
+          const [bnbRelations, tokenRelations] = await Promise.all([
+            findBnbRelations(addresses, addressSet, apiKey),
+            findTokenRelations(contract, addresses, addressSet, apiKey, decimals),
+          ]);
+
+          renderRelations(bnbRelationsEl, bnbRelations, "暂无 BNB 关联转账");
+          renderRelations(tokenRelationsEl, tokenRelations, "暂无代币关联转账");
+
+          setStatus(`查询完成：共分析 ${holdersWithBnb.length} 个地址。`, false);
+        } catch (error) {
+          setStatus(error.message || "查询失败", true);
+          holdersWrap.innerHTML = `<p class='muted'>${error.message || "查询失败"}</p>`;
+          bnbRelationsEl.innerHTML = "<p class='muted'>查询失败</p>";
+          tokenRelationsEl.innerHTML = "<p class='muted'>查询失败</p>";
+        } finally {
+          queryBtn.disabled = false;
+        }
+      }
+
+      function relationKey(from, to) {
+        return `${from.toLowerCase()}->${to.toLowerCase()}`;
+      }
+
+      function renderHoldersTable(rows, decimals) {
+        const lines = rows
+          .map(
+            (r, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td class="mono" title="${r.address}">${shortAddr(r.address)}</td>
+              <td>${formatTokenUnits(r.rawBalance, decimals)}</td>
+              <td>${formatBnb(r.weiBalance)}</td>
+            </tr>`
+          )
+          .join("");
+        holdersWrap.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>地址</th>
+                <th>代币余额</th>
+                <th>BNB 余额</th>
+              </tr>
+            </thead>
+            <tbody>${lines}</tbody>
+          </table>
+        `;
+      }
+
+      function renderRelations(container, relations, emptyText) {
+        if (!relations.length) {
+          container.innerHTML = `<p class='muted'>${emptyText}</p>`;
+          return;
+        }
+        container.innerHTML = `<div class="list">${relations
+          .map(
+            (r) =>
+              `<div class="relation-item"><span class="mono">${shortAddr(r.from)}</span> → <span class="mono">${shortAddr(
+                r.to
+              )}</span>，次数：${r.count}，总额：${r.total}</div>`
+          )
+          .join("")}</div>`;
+      }
+
+      async function findBnbRelations(addresses, addressSet, apiKey) {
+        const map = new Map();
+        for (const addr of addresses) {
+          const txs = await bscScanFetch({
+            module: "account",
+            action: "txlist",
+            address: addr,
+            startblock: "0",
+            endblock: "99999999",
+            page: "1",
+            offset: "200",
+            sort: "desc",
+            apikey: apiKey,
+          });
+          if (!Array.isArray(txs)) {
+            continue;
+          }
+          for (const tx of txs) {
+            const from = (tx.from || "").toLowerCase();
+            const to = (tx.to || "").toLowerCase();
+            if (!addressSet.has(from) || !addressSet.has(to) || from === to) {
+              continue;
+            }
+            const value = BigInt(tx.value || "0");
+            if (value === 0n) {
+              continue;
+            }
+            const key = relationKey(from, to);
+            const old = map.get(key) || { from, to, count: 0, totalWei: 0n };
+            old.count += 1;
+            old.totalWei += value;
+            map.set(key, old);
+          }
+        }
+        return [...map.values()]
+          .map((v) => ({ ...v, total: `${formatBnb(v.totalWei)} BNB` }))
+          .sort((a, b) => b.count - a.count);
+      }
+
+      async function findTokenRelations(contract, addresses, addressSet, apiKey, decimals) {
+        const map = new Map();
+        for (const addr of addresses) {
+          const txs = await bscScanFetch({
+            module: "account",
+            action: "tokentx",
+            contractaddress: contract,
+            address: addr,
+            page: "1",
+            offset: "200",
+            sort: "desc",
+            apikey: apiKey,
+          });
+          if (!Array.isArray(txs)) {
+            continue;
+          }
+          for (const tx of txs) {
+            const from = (tx.from || "").toLowerCase();
+            const to = (tx.to || "").toLowerCase();
+            if (!addressSet.has(from) || !addressSet.has(to) || from === to) {
+              continue;
+            }
+            const value = BigInt(tx.value || "0");
+            if (value === 0n) {
+              continue;
+            }
+            const key = relationKey(from, to);
+            const old = map.get(key) || { from, to, count: 0, totalRaw: 0n };
+            old.count += 1;
+            old.totalRaw += value;
+            map.set(key, old);
+          }
+        }
+        return [...map.values()]
+          .map((v) => ({ ...v, total: `${formatTokenUnits(v.totalRaw, decimals)} Token` }))
+          .sort((a, b) => b.count - a.count);
+      }
+    </script>
   </body>
 </html>
